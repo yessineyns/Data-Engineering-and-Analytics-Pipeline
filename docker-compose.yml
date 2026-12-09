@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17
+    container_name: retail_dw_db
+    environment:
+      POSTGRES_USER: ${DB_USER:-retail}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-retail}
+      POSTGRES_DB: ${DB_NAME:-retail_dw}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates the extra test database the first time the container starts.
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-retail} -d ${DB_NAME:-retail_dw}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

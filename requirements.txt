@@ -1,0 +1,13 @@
+# Runtime
+pandas==3.1.2
+openpyxl==3.1.5
+requests==2.34.2
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+python-dotenv==1.2.4
+streamlit==1.68.0
+plotly==7.2.0
+
+# Development
+pytest==9.2.0
+ruff==0.17.6

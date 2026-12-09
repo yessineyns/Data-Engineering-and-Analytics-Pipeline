@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Data files (re-created by the pipeline)
+data/raw/*
+data/processed/*
+data/rejected/*
+!data/**/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
