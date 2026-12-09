@@ -16,6 +16,7 @@ from functools import cache
 import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import ProgrammingError
 
 from pipeline import config
 
@@ -74,19 +75,20 @@ def get_filter_options(engine: Engine) -> dict:
 
 
 def get_last_run(engine: Engine) -> dict | None:
-    """Most recent successful pipeline run, for the dashboard's data quality panel."""
-    with engine.connect() as conn:
-        row = (
-            conn.execute(
-                text(
-                    "SELECT run_id, started_at, finished_at, rows_extracted, rows_loaded, "
-                    "rows_rejected, rejected_by_reason FROM etl_run_log "
-                    "WHERE status = 'success' ORDER BY run_id DESC LIMIT 1"
-                )
-            )
-            .mappings()
-            .first()
-        )
+    """Most recent successful pipeline run, for the dashboard's data quality panel.
+
+    Returns None if there is no run yet, or the log table does not exist.
+    """
+    sql = text(
+        "SELECT run_id, started_at, finished_at, rows_extracted, rows_loaded, "
+        "rows_rejected, rejected_by_reason FROM etl_run_log "
+        "WHERE status = 'success' ORDER BY run_id DESC LIMIT 1"
+    )
+    try:
+        with engine.connect() as conn:
+            row = conn.execute(sql).mappings().first()
+    except ProgrammingError:  # etl_run_log not created yet
+        return None
     return dict(row) if row else None
 
 
